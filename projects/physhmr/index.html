@@ -1,12 +1,19 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="description"
         content="PhysHMR: Learning Humanoid Control Policies from Vision for Physically Plausible Human Motion Reconstruction">
-  <meta name="keywords" content="PhysHMR">
+  <meta name="keywords" content="PhysHMR, human motion reconstruction, humanoid control, physics-based simulation">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PhysHMR: Learning Humanoid Control Policies from Vision for Physically Plausible Human Motion Reconstruction</title>
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PhysHMR: Learning Humanoid Control Policies from Vision for Physically Plausible Human Motion Reconstruction">
+  <meta property="og:description" content="PhysHMR learns a visual-to-action policy that drives a humanoid controller to reproduce human motions in a physics-based simulator. SIGGRAPH Asia 2025.">
+  <meta property="og:url" content="https://fengq1a0.github.io/projects/physhmr/">
+  <meta property="og:image" content="https://fengq1a0.github.io/projects/physhmr/static/images/teaser.png">
+  <meta name="twitter:card" content="summary_large_image">
 
   <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
         rel="stylesheet">
@@ -27,18 +34,7 @@
 </head>
 <body>
 
-<nav class="navbar" role="navigation" aria-label="main navigation">
-  <div class="navbar-brand">
-    <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false">
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-      <span aria-hidden="true"></span>
-    </a>
-  </div>
-</nav>
-
-
-<section class="hero">
+<section class="hero publication-hero">
   <div class="hero-body">
     <div class="container is-max-desktop">
       <div class="columns is-centered">
@@ -56,12 +52,16 @@
               <a href="https://jiataogu.me/">Jiatao Gu</a>,
             </span>
             <span class="author-block">
-              <a href="https://lingjie0206.github.io/"> Lingjie Liu</a>
+              <a href="https://lingjie0206.github.io/">Lingjie Liu</a>
             </span>
           </div>
 
           <div class="is-size-5 publication-authors">
             <span class="author-block">University of Pennsylvania</span>
+          </div>
+
+          <div class="is-size-5 publication-venue-line">
+            SIGGRAPH Asia 2025 <span class="venue-detail">(Conference Papers)</span>
           </div>
 
           <div class="column has-text-centered">
@@ -77,6 +77,28 @@
                 </a>
               </span>
 
+              <!-- arXiv Link. -->
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2510.02566"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                  </span>
+                  <span>arXiv</span>
+                </a>
+              </span>
+
+              <!-- ACM DL Link. -->
+              <span class="link-block">
+                <a href="https://doi.org/10.1145/3757377.3763951"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-book-open"></i>
+                  </span>
+                  <span>ACM DL</span>
+                </a>
+              </span>
+
               <!-- Code Link. -->
               <span class="link-block">
                 <a href="https://github.com/fengq1a0/physhmr/"
@@ -84,24 +106,21 @@
                   <span class="icon">
                       <i class="fab fa-github"></i>
                   </span>
-                  <span>Code (coming soon)</span>
-                  </a>
+                  <span>Code</span>
+                </a>
               </span>
-            
-            </div>
 
+            </div>
           </div>
 
-<div class="is-size-4 has-text-weight-bold is-italic publication-conference">
-  Page still under construction...
-</div>
-<br>
-<div style="max-width: 900px; margin: 0 auto;">
-  <p class="content is-size-5 has-text-justified has-text-weight-bold">
-    TL;DR: PhysHMR learns a visual-to-action policy that takes image features as the task state and drives a humanoid controller to reproduce human motions in a physics-based simulator.
-  </p>
-</div>
+          <div class="tldr-box has-text-left">
+            <p class="is-size-5">
+              <span class="has-text-weight-bold">TL;DR:</span>
+              PhysHMR learns a visual-to-action policy that takes image features as the task state and drives a humanoid controller to reproduce human motions in a physics-based simulator.
+            </p>
+          </div>
 
+        </div>
       </div>
     </div>
   </div>
@@ -113,16 +132,14 @@
 
       <div class="publication-teaser">
         <img src="./static/images/teaser.png" alt="Teaser Image">
-      <sta></sta>
-<p class="content is-size-6 has-text-justified">
+      </div>
+      <p class="content is-size-6 has-text-justified figure-caption">
 Given a monocular video (a), (b) kinematic-based methods (e.g., GVHMR) often produce artifacts such as foot floating and lack physical plausibility. (c) Tracking-based controllers (e.g., PHC+) enforce physical plausibility but may amplify reconstruction errors, leading to unnatural motion. (d) In contrast, our PhysHMR model directly predicts control signals from visual input, avoiding error amplification and producing motions that are both physically plausible and visually aligned with the input (a).
-</p>
+      </p>
 
     </div>
   </div>
 </section>
-
-
 
 
 <section class="section">
@@ -130,79 +147,117 @@ Given a monocular video (a), (b) kinematic-based methods (e.g., GVHMR) often pro
     <!-- Abstract. -->
     <div class="columns is-centered has-text-centered">
       <div class="column is-four-fifths">
-        <h2 class="title is-3">Abstract</h2>
+        <h2 class="title is-3 section-title">Abstract</h2>
         <div class="content has-text-justified">
           <p>
 Reconstructing physically plausible human motion from monocular videos remains a challenging problem in computer vision and graphics. Existing methods primarily focus on kinematics-based pose estimation, often leading to unrealistic results due to the lack of physical constraints. To address such artifacts, prior methods have typically relied on physics-based post-processing following the initial kinematics-based motion estimation. However, this two-stage design introduces error accumulation, ultimately limiting the overall reconstruction quality.
 In this paper, we present PhysHMR, a unified framework that directly learns a visual-to-action policy for humanoid control in a physics-based simulator, enabling motion reconstruction that is both physically grounded and visually aligned with the input video. A key component of our approach is the pixel-as-ray strategy, which lifts 2D keypoints into 3D spatial rays and transforms them into global space, providing robust global pose guidance without depending on noisy 3D root predictions. This soft global grounding, combined with local visual features from a pretrained encoder, allows the policy to reason over both detailed pose and global positioning. To overcome the sample inefficiency of reinforcement learning, we further introduce a distillation scheme that transfers motion knowledge from a mocap-trained expert to the vision-conditioned policy, which is then refined using physically motivated reinforcement learning rewards. Extensive experiments demonstrate that PhysHMR produces high-fidelity, physically plausible motion across diverse scenarios, outperforming prior approaches in both visual accuracy and physical realism.
-
-
           </p>
         </div>
       </div>
     </div>
     <!--/ Abstract. -->
 
+    <hr class="section-divider">
 
-    <br>
-    <br>
-    <hr>
+  </div>
 
+  <!-- Method (wider container for the pipeline figure). -->
+  <div class="container is-max-widescreen">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full">
+        <h2 class="title is-3 section-title">Method</h2>
 
+        <div class="publication-figure">
+          <img src="./static/images/pipeline.png" alt="PhysHMR pipeline">
+          <p class="has-text-left is-size-6 figure-caption">
+            Overview of the PhysHMR pipeline. A visual-to-action policy reconstructs physically plausible motion from monocular videos, with training efficiency improved by combining reinforcement learning and knowledge distillation.
+          </p>
+        </div>
 
-<div class="columns is-centered has-text-centered">
-  <div class="column is-full">
-    <h2 class="title is-3">Method</h2>
-
-    <div class="publication-figure">
-      <img src="./static/images/pipeline.png" alt="PhysHMR pipeline" style="max-width:1000px; width:100%; border-radius:10px;">
-      <p class="has-text-centered is-size-6 has-text-grey">
-        Figure: Overview of the PhysHMR pipeline.
-      </p>
+        <div class="columns is-variable is-5 has-text-left method-steps">
+          <div class="column">
+            <div class="method-step">
+              <p class="method-step-index">01</p>
+              <h3 class="title is-5">Local Reference from Vision</h3>
+              <p>
+                A pretrained video encoder aggregates per-frame image features, bounding boxes, 2D keypoints, and relative camera rotations into root-invariant motion features. Unlike explicit pose reconstructions that commit to a single, potentially inaccurate estimate, these features retain rich pose information without collapsing to a deterministic pose.
+              </p>
+            </div>
+          </div>
+          <div class="column">
+            <div class="method-step">
+              <p class="method-step-index">02</p>
+              <h3 class="title is-5">Global Guidance via Pixel-as-Ray</h3>
+              <p>
+                Instead of relying on noisy 3D root predictions, detected 2D keypoints are back-projected into 3D viewing rays and transformed into world space. The policy observes the displacement from each humanoid joint to its corresponding ray, providing soft global grounding that keeps the motion globally consistent.
+              </p>
+            </div>
+          </div>
+          <div class="column">
+            <div class="method-step">
+              <p class="method-step-index">03</p>
+              <h3 class="title is-5">Distillation + Reinforcement Learning</h3>
+              <p>
+                A mocap-trained expert tracking policy supervises the vision-conditioned policy through action distillation, which is jointly optimized with PPO under imitation, adversarial motion prior, and energy rewards. This combination accelerates convergence and yields more accurate, robust control than either signal alone.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
-</div>
+  <!--/ Method. -->
 
-    <br>
-    <br>
-
-
-    <hr>
+  <div class="container is-max-desktop">
+    <hr class="section-divider">
 
     <!-- Paper video. -->
-<div class="columns is-centered has-text-centered">
-  <div class="column is-full">
-    <h2 class="title is-3">Video</h2>
-    <div class="publication-video">
-      <video id="video" controls style="width:100%; border-radius:10px;">
-        <source src="./static/images/supp_video.mp4" type="video/mp4">
-        Your browser does not support the video tag.
-      </video>
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-full">
+        <h2 class="title is-3 section-title">Qualitative Results</h2>
+        <div class="publication-video">
+          <video id="video" controls preload="metadata">
+            <source src="./static/images/supp_video.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <p class="has-text-left is-size-6 figure-caption">
+          Supplementary video with side-by-side comparisons against kinematic and tracking-based baselines.
+        </p>
+      </div>
     </div>
-  </div>
-</div>
-
-
     <!--/ Paper video. -->
   </div>
 </section>
 
 
-
 <section class="section" id="BibTeX">
   <div class="container is-max-desktop content">
-    <h2 class="title">BibTeX</h2>
-    <pre><code>@article{feng2025physhmr,
+    <h2 class="title section-title">BibTeX</h2>
+    <pre><code>@inproceedings{feng2025physhmr,
   author    = {Feng, Qiao and Huang, Yiming and Wang, Yufu and Gu, Jiatao and Liu, Lingjie},
   title     = {PhysHMR: Learning Humanoid Control Policies from Vision for Physically Plausible Human Motion Reconstruction},
-  journal   = {arXiv},
-  year      = {2025}
+  booktitle = {SIGGRAPH Asia 2025 Conference Papers (SA Conference Papers '25)},
+  year      = {2025},
+  publisher = {Association for Computing Machinery},
+  address   = {New York, NY, USA},
+  doi       = {10.1145/3757377.3763951}
 }</code></pre>
   </div>
 </section>
 
 
-
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <p class="is-size-7">
+        Website template adapted from <a href="https://nerfies.github.io/">Nerfies</a>, licensed under
+        <a href="http://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+      </p>
+    </div>
+  </div>
+</footer>
 
 </body>
 </html>
