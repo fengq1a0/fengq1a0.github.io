@@ -3,8 +3,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>SuperAct: A Generative Motor Prior for Unified Humanoid Control</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600&family=Inter:wght@400;500&display=swap">
+<meta name="description" content="One policy drives a humanoid from a motion clip, a VR headset, a joystick, points on the ground, a 3D target for its hand, or text.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SuperAct: One policy. Many commands.">
+<meta property="og:description" content="One set of weights for motion clips, VR, a joystick, points on the ground, hand targets and text.">
+<meta property="og:url" content="https://fengq1a0.github.io/projects/superact/">
+<meta property="og:image" content="https://fengq1a0.github.io/projects/superact/media/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A person with a VR headset holds both arms out; the Unitree G1 beside them does the same.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b7f5f'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='white' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='white'/%3E%3C/svg%3E">
+<link rel="preload" href="media/fonts/intertight-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="media/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 500; font-display: swap; src: url("media/fonts/inter-latin.woff2") format("woff2"); }
+@font-face { font-family: "Inter Tight"; font-style: normal; font-weight: 500 600; font-display: swap; src: url("media/fonts/intertight-latin.woff2") format("woff2"); }
 /* Layout: one idea per screen, centred, with wide margins. Media sits in large rounded frames on a ground that
    matches the rendered backdrop. One accent colour, shared with the commands drawn in the clips. */
 /*look*/
@@ -33,7 +47,7 @@ p { margin: 0; }
 .lede { font-size: clamp(1.1rem, 1.7vw, 1.4rem); line-height: 1.4; color: var(--ink-2); max-width: 34em; }
 .small { font-size: .9rem; color: var(--ink-2); }
 .byline { margin-top: 12px; color: var(--ink); }
-section { padding-block: clamp(72px, 11vw, 152px); }
+section { padding-block: clamp(60px, 8vw, 108px); }
 .center { display: grid; justify-items: center; text-align: center; gap: 18px; }
 .head { margin-bottom: clamp(32px, 5vw, 64px); }
 .band { background: var(--ground); --card: var(--bg); }
@@ -50,35 +64,115 @@ section { padding-block: clamp(72px, 11vw, 152px); }
 .more::after { content: " \203A"; }
 .cta { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 28px; margin-top: 8px; }
 
-.hero { padding-block: clamp(56px, 8vw, 104px) 0; background: var(--ground); }
-.reel { position: relative; max-width: 1680px; margin: clamp(8px, 2vw, 24px) auto 0; aspect-ratio: 16 / 9; background: var(--ground); }
-.reel video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
-.reel::after { content: ""; position: absolute; inset: auto 0 0; height: 18%; background: linear-gradient(to bottom, transparent, var(--ground)); pointer-events: none; }
-.reel-note { text-align: center; padding: 0 20px clamp(40px, 6vw, 72px); }
+.hero { padding-block: clamp(12px, 2vw, 28px) clamp(52px, 7vw, 96px); background: var(--ground); }
+.lede, .shot figcaption p, .explain, .panel p { text-wrap: balance; }
+.media.lead { margin: 0 auto clamp(26px, 3.2vw, 44px); }
+@supports (width: 1svh) { .media.lead { width: min(100%, max(480px, calc((100svh - 340px) * 16 / 9))); } }  /* the whole robot and the headline in the first view */
+.film { padding-block: clamp(48px, 7vw, 96px) 0; }
+/* the cover of the film stands clean, with one button; the browser's own controls come when it is started */
+.play { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.play::after { content: ""; position: absolute; right: clamp(12px, 2.2vw, 26px); bottom: clamp(12px, 2.2vw, 26px); width: clamp(50px, 6vw, 72px); height: clamp(50px, 6vw, 72px); border-radius: 50%; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.5 5v14L19.5 12z' fill='white'/%3E%3C/svg%3E") center / 54% no-repeat; }
+.play:focus-visible { outline-offset: -5px; }
 .media { position: relative; width: 100%; max-width: 100%; aspect-ratio: 16 / 9; border-radius: clamp(16px, 2.2vw, 28px); background: var(--ground); overflow: hidden; margin: 0; }
 .media video, .media canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
 .media.wall { aspect-ratio: 32 / 25; }
 .media.soon { display: grid; place-items: center; }
 .switch .media { margin-top: 0; }
+.tag { position: absolute; left: clamp(8px, 1.1vw, 14px); top: clamp(8px, 1.1vw, 14px); z-index: 1; max-width: calc(100% - 16px); padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, .9); color: #101418; font-size: .78rem; font-weight: 500; line-height: 1.45; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .lead .tag, .tele .tag { top: auto; bottom: clamp(8px, 1.1vw, 14px); } }  /* clear of raised hands; above the controls when clips do not start by themselves */
+.tag.real::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: var(--accent); vertical-align: .08em; }
 
 .segs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
 .seg { display: grid; gap: 10px; padding: 0 0 6px; background: none; border: 0; cursor: pointer; text-align: left; font-family: var(--text); font-size: .95rem; color: var(--ink-2); }
 .seg i { display: block; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .seg i b { display: block; height: 100%; width: 0; background: var(--accent); }
 .seg[aria-current="true"] { color: var(--ink); font-weight: 500; }
-.caption { margin-top: 14px; min-height: 1.5em; color: var(--ink-2); text-align: center; }
+.caption { margin-top: 14px; min-height: 1.5em; color: var(--ink-2); text-align: center; text-wrap: balance; }
+@media (max-width: 1060px) { .caption { min-height: 3em; } }  /* room for the longest one, so that the page below stands still */
+
+@media (max-width: 372px) { .caption { min-height: 6em !important; } }
 
 /* flips and rolls */
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 28px); }
 .tile { display: grid; gap: 10px; margin: 0; }
 .tile .media { border-radius: clamp(14px, 1.8vw, 22px); }
 .tile figcaption { font-size: .98rem; font-weight: 500; }
+.grid2 .first { grid-column: 1 / -1; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2vw, 24px); }
+.sims { margin-block: clamp(44px, 6vw, 80px) clamp(20px, 2.6vw, 32px); }
+#flips { padding-top: 0; scroll-margin-top: 104px; }
+.credit { margin-top: clamp(16px, 2vw, 22px); text-align: center; text-wrap: balance; }
+.sub { display: block; font-weight: 400; font-size: .88rem; color: var(--ink-2); }  /* the small simulated tiles: a label on the picture would cover the feet, so it stands under them */
+/* the real robot, commanded in VR; a pair is one file with two views and its own white gap and corners */
+.shot { margin: 0; }
+.shot + .shot { margin-top: clamp(44px, 6vw, 84px); }
+.shot figcaption { display: grid; gap: 6px; justify-items: center; text-align: center; margin-top: clamp(16px, 2vw, 24px); }
+.shot figcaption p { color: var(--ink-2); max-width: 34em; }
+.media.pair { aspect-ratio: 2200 / 612; border-radius: 0; background: none; }
+.pair .out { left: auto; right: clamp(8px, 1.1vw, 14px); }
+@media (max-width: 700px) {
+  .media.pair { aspect-ratio: 960 / 1112; }
+  .pair .out { top: calc(51.44% + clamp(8px, 1.1vw, 14px)); }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) { #panel-way .tag { top: auto; bottom: 8px; } }  /* here the robot walks through the upper corners */
+@media (max-width: 767px) { .pair .spd, #panel-text .spd { display: none; } }  /* small screens: the short label, clear of heads and hands; the speed stands in the note below */
+@media (min-width: 1180px) { .shot .pair { width: min(1280px, calc(100vw - 72px)); max-width: none; left: 50%; transform: translateX(-50%); } }
+/* a flow policy that learns from scratch: the clip has the colour of the section, so the robots stand on the page itself */
+.learned { margin: 0; }
+#imagination .head { margin-bottom: clamp(0px, 1.6vw - 6px, 20px); }  /* the clip has air above its robots: 80 of its 1080 rows (upright: 190 of 1350) are cut off at the top */
+.media.learn { aspect-ratio: 1920 / 1000; }
+.media.learn video { object-position: 50% 100%; }
+@media (max-width: 700px) { .media.learn { aspect-ratio: 1080 / 1160; max-width: 540px; margin-inline: auto; border-radius: 0; } }
+@media (max-width: 560px) { .media.learn { width: auto; max-width: none; margin-inline: calc(-1 * max(20px, env(safe-area-inset-left, 0px))) calc(-1 * max(20px, env(safe-area-inset-right, 0px))); } }
+/* the comparison with other methods, folded, because the clip already says the main thing */
+.fold { border: 0; text-align: center; margin-top: clamp(20px, 2.4vw, 30px); }
+.fold > summary { display: inline-flex; width: auto; gap: 10px; padding: 9px 20px; border-radius: 999px; background: var(--bg); color: var(--accent); font: 500 1rem/1.5 var(--text); letter-spacing: 0; }
+.fold > summary::after { font-size: 1.25rem; line-height: 1; color: var(--accent); }
+.fold > .curves { margin-top: clamp(26px, 3.4vw, 44px); }
+/* return curves: ours is a thin line with a light edge on the thick line of SuperMimic, so the two differ in shape and not only in colour */
+.keep { white-space: nowrap; }
+@media (max-width: 340px) { .keep, .stage .chain span { white-space: normal; } }  /* the smallest phones */
+.curves { margin: 0; --road: #5e6974; --road-name: #343d46; --pale: #b2bac2; --axis: #cdd3d9; }
+.plot { position: relative; height: 430px; cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.plot path, .plot line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.plot text { font: 500 15px/1 var(--text); fill: var(--ink-2); }
+.plot .name { font: 600 23px/1 var(--display); letter-spacing: -.01em; }
+.plot .say { font: 600 30px/1 var(--display); letter-spacing: -.02em; transition: opacity .15s; }
+.plot .axis { stroke: var(--axis); stroke-width: 1.5; stroke-linecap: butt; }
+.plot .ours { stroke: var(--accent); } .plot .edge { stroke: var(--ground); } .plot .sm { stroke: var(--road); } .plot .ppo, .plot .fpo { stroke: var(--pale); }
+.plot .hair { stroke: var(--ink-2); stroke-width: 1; opacity: .55; stroke-linecap: butt; }
+.plot circle { stroke: var(--ground); stroke-width: 2.5; }
+.plot .c-ours { fill: var(--accent); } .plot .c-sm { fill: var(--road); } .plot .c-ppo, .plot .c-fpo { fill: var(--pale); }
+.plot .t-ours { fill: var(--accent); } .plot .t-sm { fill: var(--road-name); }
+.plot.reading .say, .plot.reading .end { opacity: 0; }
+.tip { position: absolute; left: 0; top: 0; padding: 10px 14px 11px; border-radius: 14px; background: var(--bg); box-shadow: 0 1px 2px var(--shadow), 0 8px 24px var(--shadow); font-size: .88rem; line-height: 1.3; color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+.tip p { display: grid; grid-template-columns: 24px 3.1em auto; gap: 8px; align-items: center; justify-items: start; max-width: none; padding: 0; margin-top: 5px; text-align: left; }
+.tip p:first-child { display: block; margin-top: 0; }
+.tip sup, .values sup { position: relative; top: -.42em; font-size: .7em; line-height: 0; vertical-align: baseline; }
+.plot .pow { font-size: .7em; }
+.tip b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tip svg { display: block; width: 24px; height: 14px; overflow: visible; }
+.values { border: 0; text-align: center; margin-top: 6px; }
+.values summary { display: inline-flex; width: auto; padding: 6px 0; gap: 8px; font: 500 .9rem/1.4 var(--text); letter-spacing: 0; color: var(--accent); }
+.values summary::after { font-size: 1rem; color: var(--accent); }
+.values .table { max-width: 720px; margin: 10px auto 0; }
+.values table { min-width: 0; font-size: .88rem; } .values th, .values td { padding: 7px 10px 7px 0; font-variant-numeric: tabular-nums; }
+.how { margin-block: clamp(48px, 6vw, 80px) clamp(28px, 4vw, 48px); }
+.how p { color: var(--ink-2); max-width: 40em; text-wrap: balance; }
+@media (max-width: 719px) {
+  .plot { height: 400px; }
+  .plot text { font-size: 13px; }
+  .plot .name { font-size: 18px; }
+  .plot .say { font-size: 19px; }
+}
 /* the averaging illustration */
 .poses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2.4vw, 32px); margin-bottom: clamp(40px, 6vw, 72px); }
 .pose { margin: 0; display: grid; gap: 14px; justify-items: center; text-align: center; }
 .pose img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: clamp(14px, 1.8vw, 22px); background: var(--ground); }
 .pose figcaption { font-family: var(--display); font-weight: 600; font-size: clamp(1rem, 1.6vw, 1.25rem); color: var(--accent); }
 .pose.avg figcaption { color: #b8433b; }
+.ask { text-align: center; margin-bottom: clamp(24px, 3vw, 36px); }
 .prompt { font-family: var(--display); font-weight: 500; font-size: 1.15rem; color: var(--ink); }
 
 .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 5vw, 72px); }
@@ -89,6 +183,7 @@ section { padding-block: clamp(72px, 11vw, 152px); }
 .col { display: grid; gap: 10px; align-content: start; }
 .col .n { font-family: var(--display); font-weight: 600; font-size: 1rem; color: var(--accent); }
 .col p { color: var(--ink-2); }
+.col .big { color: var(--ink); white-space: nowrap; font-size: clamp(1.8rem, 3.1vw, 2.45rem); }
 .rule { padding-top: 22px; border-top: 1px solid var(--line); }
 .big { font-family: var(--display); font-weight: 600; font-size: clamp(1.9rem, 3.6vw, 2.8rem); line-height: 1.05; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .big span { color: var(--ink-2); font-weight: 500; }
@@ -98,6 +193,7 @@ section { padding-block: clamp(72px, 11vw, 152px); }
 .tab { flex: none; font-family: var(--text); font-size: .95rem; padding: 9px 18px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"], .tab[aria-pressed="true"] { background: var(--bg); color: var(--ink); font-weight: 500; box-shadow: 0 1px 3px var(--shadow); }
 .band .tab[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.etc { flex: none; align-self: center; padding: 0 16px 0 12px; font-size: .5rem; line-height: 1; letter-spacing: .3em; color: var(--ink-2); opacity: .55; }
 .panel { display: grid; justify-items: center; text-align: center; gap: 14px; margin-top: clamp(28px, 4vw, 48px); }
 .panel p { color: var(--ink-2); max-width: 30em; }
 .panel .media { margin-top: clamp(14px, 2.4vw, 28px); }
@@ -135,10 +231,11 @@ details { border-bottom: 1px solid var(--line); }
 summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; cursor: pointer; font-family: var(--display); font-weight: 600; font-size: 1.15rem; letter-spacing: -.01em; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: "+"; font-family: var(--text); font-weight: 400; font-size: 1.4rem; color: var(--ink-2); }
-details[open] summary::after { content: "\2212"; }
+details[open] > summary::after { content: "\2212"; }
 details p { padding: 0 0 22px; color: var(--ink-2); max-width: 42em; }
 
 .cite { width: 100%; max-width: 720px; overflow-x: auto; background: var(--card, var(--ground)); border-radius: 18px; padding: 22px 26px; margin: 0; text-align: left; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .84rem; line-height: 1.7; }
+#bibMsg:empty { display: none; }
 footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align: center; }
 
 @media (max-width: 820px) {
@@ -147,6 +244,29 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
   .nav { display: none; }
   .seg { font-size: .82rem; }
 }
+@media (max-width: 640px) {
+  .media.lead { width: auto; margin-inline: calc(-1 * max(20px, env(safe-area-inset-left, 0px))) calc(-1 * max(20px, env(safe-area-inset-right, 0px))); max-width: none; border-radius: 0; }
+  .grid2.tricks { grid-template-columns: minmax(0, 1fr); }
+  .grid3 .media { aspect-ratio: 4 / 5; }
+  .grid3 figcaption { font-size: .86rem; }
+  .sub { font-size: .76rem; }
+  .tele .tag { left: auto; right: 8px; }  /* the person stands at the left */
+  section[id], .film { scroll-margin-top: 24px; }
+  .tabs { flex-wrap: wrap; justify-content: center; border-radius: 22px; }  /* all commands visible without swiping, in two rows */
+  .tab { padding: 9px 14px; }
+  .etc { padding: 0 8px 0 6px; }
+  h1 { font-size: min(2.9rem, 11.4vw); }  /* two lines, as in the film */
+  .caption { min-height: 4.5em; }
+  table { min-width: 0; }
+  th, td { padding: 12px 10px 12px 0; }
+  td.num { font-size: .86rem; }
+}
+@media (min-width: 900px) {  /* clip, headline and the sentence below it fit into the first view of a laptop */
+  h1 { font-size: clamp(3.4rem, 5.4vw, 4.9rem); }
+  h1 br { display: none; }
+  .media.lead { width: min(100%, max(480px, calc((100svh - 350px) * 16 / 9))); }
+  .hero .center { gap: 14px; }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 
@@ -154,7 +274,7 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
   <div class="wrap">
     <a class="brand" href="#top">SuperAct</a>
     <nav class="nav" aria-label="Sections">
-      <a href="#flips">Flips</a><a href="#commands">Commands</a><a href="#tokens">Tokens</a><a href="#training">Training</a><a href="#results">Results</a><a href="#questions">Questions</a><a href="#paper">Paper</a>
+      <a href="#video" id="navFilm">Video</a><a href="#vr">VR</a><a href="#flips">Flips</a><a href="#commands">Commands</a><a href="#tokens">Tokens</a><a href="#training">Training</a><a href="#results">Results</a><a href="#questions">Questions</a><a href="#paper">Cite</a>
     </nav>
   </div>
 </header>
@@ -162,15 +282,66 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
 <main id="top">
   <section class="hero">
     <div class="wrap">
+      <figure class="media lead"><video id="reel" poster="media/hero.jpg" muted loop playsinline preload="auto" aria-label="Outdoors, a person with a VR headset squats, reaches for the ground, stands up, turns and squats again. The real Unitree G1 beside them does the same."><source src="media/hero_small.mp4" type="video/mp4" media="(max-width: 700px)"><source src="media/hero.mp4" type="video/mp4"></video><span class="tag real">1× speed</span></figure>
       <div class="center">
-        <h1>One policy.<br>Any command.</h1>
-        <p class="lede">SuperAct drives a humanoid from a motion clip, a VR headset, a joystick, points on the ground, a target with a deadline, or a sentence. The weights never change.</p>
+        <h1>One policy. <br>Many commands.</h1>
+        <p class="lede">SuperAct drives a humanoid from a motion clip, a VR headset, a joystick, points on the ground, a 3D target for its hand, or text. One set of weights for all of them.</p>
         <p class="small byline">Qiao Feng, Edward Hu, Jiatao Gu, Lingjie Liu</p>
-        <div class="cta"><a class="btn" href="#switch">Watch it switch</a><a class="more" href="#tokens">How one network takes them all</a></div>
+        <div class="cta"><a class="btn" href="#video" id="watch">Watch the video</a><a class="more" href="#tokens">How one policy network takes them all</a></div>
       </div>
     </div>
-    <div class="reel"><video id="reel" src="media/reel.mp4" poster="media/reel.jpg" muted loop playsinline preload="auto" aria-label="A simulated Unitree G1 jumps, dances, shadow-boxes and gets up from the floor, all driven by the same policy."></video></div>
-    <p class="small reel-note">Simulation at real speed. Every move above comes from the same set of weights.</p>
+    <div class="film" id="video">
+      <div class="wrap">
+        <figure class="media"><video id="film" src="media/superact_video.mp4" data-poster="media/superact_video.jpg" controls playsinline preload="none" aria-label="The SuperAct video, about one minute, with music."></video><button class="play" id="play" type="button" aria-label="Play the video" hidden></button></figure>
+        <p class="small credit">The acrobatics in the film run on a dedicated policy. Music: <a href="https://incompetech.com">“Voxel Revolution” by Kevin MacLeod</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shortened.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="vr">
+    <div class="wrap">
+      <div class="center head">
+        <h2>Command it in VR.</h2>
+        <p class="lede">The general policy on the real robot. Move, and it moves with you. Point, and it goes there.</p>
+      </div>
+      <figure class="shot">
+        <div class="media tele"><video data-clip="real_teleop" src="media/real_teleop.mp4" data-poster="media/real_teleop.jpg" muted loop playsinline preload="none" aria-label="At dusk, a person with a VR headset raises both arms, bends, turns and squats; the real Unitree G1 beside them does the same."></video><span class="tag real">1× speed</span></div>
+        <figcaption><h3>Teleoperation</h3><p>It follows your head and both hands. The legs are the policy's to choose.</p></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="media pair"><video data-pair="real_reach" muted loop playsinline preload="none" aria-label="Two views of one moment. In the headset view, a hand puts a ring with a dot into the scene and a white box, the robot, moves to it. In the third-person view, the real Unitree G1 turns, walks there, squats and reaches for the point; both views go closer at the end."></video><span class="tag">Headset view</span><span class="tag real out">Third-person view<span class="spd"> · 1× speed</span></span></div>
+        <figcaption><h3>A 3D target for the hand</h3><p>Place a target in the air. The robot walks over and reaches for it. White box: the robot. Ring: your target.</p></figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="media pair"><video data-pair="real_path_day" muted loop playsinline preload="none" aria-label="Two views of one moment, in daylight on a brick square. In the headset view, a hand puts the last two of eight numbered points on the ground, then a white box, the robot, moves from point to point. In the third-person view, the person points, then the Unitree G1 walks the path."></video><span class="tag">Headset view</span><span class="tag real out">Third-person view<span class="spd"> · 1× speed</span></span></div>
+        <figcaption><h3>Points on the ground</h3><p>Drop points on the ground. The robot walks the path.</p></figcaption>
+      </figure>
+      <p class="small explain">Both views of a pair show the same moment, at 1× speed. In each pair a few seconds between placing and walking are cut. On the real robot (here, in the opening and in the film) the general policy is a later version than v1, the one measured below.</p>
+    </div>
+  </section>
+
+  <section id="flips">
+    <div class="wrap">
+      <div class="center head">
+        <h2>Challenging motions.</h2>
+        <p class="lede">On the real robot, outdoors, at real speed. These run on a dedicated acrobatics policy, not the general one.</p>
+      </div>
+      <div class="grid2 tricks">
+        <figure class="tile first"><div class="media"><video data-clip="real_back_flip" src="media/real_back_flip.mp4" data-poster="media/real_back_flip.jpg" muted loop playsinline preload="none" aria-label="A real Unitree G1 does a back flip on a brick square at sunset, lands in a deep crouch and stands up."></video><span class="tag real">1× speed</span></div><figcaption>Back flip</figcaption></figure>
+        <figure class="tile"><div class="media"><video src="media/real_side_flip.mp4" data-poster="media/real_side_flip.jpg" muted loop playsinline preload="none" aria-label="A real Unitree G1 does a side flip and lands on its feet."></video><span class="tag real">1× speed</span></div><figcaption>Side flip</figcaption></figure>
+        <figure class="tile"><div class="media"><video src="media/real_front_flip.mp4" data-poster="media/real_front_flip.jpg" muted loop playsinline preload="none" aria-label="A real Unitree G1 takes a run-up, does a front flip, touches the ground with its hands and stands up."></video><span class="tag real">1× speed</span></div><figcaption>Front flip</figcaption></figure>
+        <figure class="tile"><div class="media"><video src="media/real_butterfly.mp4" data-poster="media/real_butterfly.jpg" muted loop playsinline preload="none" aria-label="A real Unitree G1 does a butterfly kick, body level in the air."></video><span class="tag real">1× speed</span></div><figcaption>Butterfly kick</figcaption></figure>
+        <figure class="tile"><div class="media"><video src="media/real_cartwheels.mp4" data-poster="media/real_cartwheels.jpg" muted loop playsinline preload="none" aria-label="A real Unitree G1 does two cartwheels in a row."></video><span class="tag real">1× speed</span></div><figcaption>Two cartwheels</figcaption></figure>
+      </div>
+      <p class="small credit">Reference motions: OmniXtreme; back flip from BONES-SEED.</p>
+      <div class="center sims"><h3>In simulation, the general policy kicks and rolls by itself.</h3></div>
+      <div class="grid3">
+        <figure class="tile"><div class="media"><video src="media/flip_spin.mp4" data-poster="media/flip_spin.jpg" muted loop playsinline preload="none" aria-label="A simulated G1 does a spinning kick."></video></div><figcaption>Spinning kick<span class="sub">Simulation · <span class="keep">1× speed</span></span></figcaption></figure>
+        <figure class="tile"><div class="media"><video src="media/flip_roll.mp4" data-poster="media/flip_roll.jpg" muted loop playsinline preload="none" aria-label="A simulated G1 dives into a forward roll and stands up."></video></div><figcaption>Dive roll<span class="sub">Simulation · <span class="keep">1× speed</span></span></figcaption></figure>
+        <figure class="tile"><div class="media"><video src="media/flip_backroll.mp4" data-poster="media/flip_backroll.jpg" muted loop playsinline preload="none" aria-label="A simulated G1 rolls backwards and stands up."></video></div><figcaption>Back roll<span class="sub">Simulation · <span class="keep">1× speed</span></span></figcaption></figure>
+      </div>
+      <p class="small explain">MuJoCo, the policy measured below (v1), rigid flat ground, nominal physics, real time. Reference motions from OmniXtreme.</p>
+    </div>
   </section>
 
   <section class="switch" id="switch">
@@ -179,33 +350,15 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
         <h2>Change the command. Keep moving.</h2>
         <p class="lede">One rollout, fifteen seconds, the command changes three times: a joystick, a VR headset, a high jump to follow, then palm targets with deadlines: up for a high five, out to the side, back down. The robot is never reset in between.</p>
       </div>
-      <figure class="media"><video id="heroVideo" src="media/onetake9.mp4" poster="media/onetake9.jpg" muted loop playsinline preload="metadata" aria-label="A simulated Unitree G1 runs on a joystick, follows a VR headset, does a high jump, then reaches up for a high five, out to the side and back down, in one rollout."></video></figure>
+      <figure class="media"><video id="heroVideo" src="media/onetake9.mp4" data-poster="media/onetake9.jpg" muted loop playsinline preload="none" aria-label="A simulated Unitree G1 runs on a joystick, follows a VR headset, does a high jump, then reaches up for a high five, out to the side and back down, in one rollout."></video><span class="tag">Simulation · 1× speed</span></figure>
       <div class="segs" id="segs"></div>
       <p class="caption" id="segCaption" aria-live="polite">The command is drawn into the scene in green.</p>
     </div>
   </section>
 
-  <section id="flips">
-    <div class="wrap">
-      <div class="center head">
-        <h2>Flips and rolls.</h2>
-        <p class="lede">In simulation, through the deployment pipeline, the same weights flip forward and sideways, spin, and roll forward and back.</p>
-      </div>
-      <div class="grid2">
-        <figure class="tile"><div class="media"><video src="media/flip_frontflip.mp4" poster="media/flip_frontflip.jpg" muted loop playsinline preload="none" aria-label="A simulated G1 kicks, then does a front flip and lands."></video></div><figcaption>Front flip</figcaption></figure>
-        <figure class="tile"><div class="media"><video src="media/flip_sideflip.mp4" poster="media/flip_sideflip.jpg" muted loop playsinline preload="none" aria-label="A simulated G1 does a side flip without hands."></video></div><figcaption>Side flip</figcaption></figure>
-        <figure class="tile"><div class="media"><video src="media/flip_butterfly.mp4" poster="media/flip_butterfly.jpg" muted loop playsinline preload="none" aria-label="A simulated G1 does a butterfly twist, body horizontal in the air."></video></div><figcaption>Butterfly twist</figcaption></figure>
-        <figure class="tile"><div class="media"><video src="media/flip_spin.mp4" poster="media/flip_spin.jpg" muted loop playsinline preload="none" aria-label="A simulated G1 does a spinning kick."></video></div><figcaption>Spinning kick</figcaption></figure>
-        <figure class="tile"><div class="media"><video src="media/flip_roll.mp4" poster="media/flip_roll.jpg" muted loop playsinline preload="none" aria-label="A simulated G1 dives into a forward roll and stands up."></video></div><figcaption>Dive roll</figcaption></figure>
-        <figure class="tile"><div class="media"><video src="media/flip_backroll.mp4" poster="media/flip_backroll.jpg" muted loop playsinline preload="none" aria-label="A simulated G1 rolls backwards and stands up."></video></div><figcaption>Back roll</figcaption></figure>
-      </div>
-      <p class="small explain">MuJoCo, exported v1 policy, rigid flat ground, nominal physics, real time. Reference motions from OmniXtreme. Not yet run on the real robot.</p>
-    </div>
-  </section>
-
   <section class="band" aria-label="Highlights">
     <div class="wrap trio facts">
-      <div class="fact"><b>6</b><p>ways to command it, through one network.</p></div>
+      <div class="fact"><b>6</b><p>ways to command it, through one policy network.</p></div>
       <div class="fact"><b>1</b><p>set of weights. No mode switch, no reset in between.</p></div>
       <div class="fact"><b>50 Hz</b><p>one action every 20 ms, on the robot's own computer.</p></div>
     </div>
@@ -215,7 +368,7 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
     <div class="wrap">
       <div class="center head">
         <h2>Tell it how you like.</h2>
-        <p class="lede">Each clip is the same policy. Only the command changes, and it is drawn into the scene.</p>
+        <p class="lede">In simulation, each clip is the same policy. Only the command changes, and it is drawn into the scene.</p>
       </div>
       <div class="center"><div class="tabs" role="tablist" aria-label="Command interfaces" id="tabs"></div></div>
       <div id="panels"></div>
@@ -226,7 +379,7 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
     <div class="wrap">
       <div class="center head">
         <h2>Every command is a set of tokens.</h2>
-        <p class="lede">A command can pin down the whole body or only a hand. Whatever it leaves open, the policy decides. Pick a command to see what the network receives.</p>
+        <p class="lede">A command can pin down the whole body or only a hand. Whatever it leaves open, the policy decides. Pick a command to see what the policy network receives.</p>
       </div>
       <div class="center"><div class="tabs" role="group" aria-label="Command" id="modes"></div></div>
       <div class="tokens" id="tokenRow"></div>
@@ -246,27 +399,28 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
     <div class="wrap">
       <div class="center head">
         <h2>Every tile runs the same weights.</h2>
-        <p class="lede">Forty rollouts: dances, turns, pick-ups and command switches, each from one network sampled the same way.</p>
+        <p class="lede">Forty simulated rollouts: dances, turns, pick-ups and command switches, each from the same policy network, sampled the same way.</p>
       </div>
-      <figure class="media wall"><video src="media/wall.mp4" poster="media/wall.jpg" muted loop playsinline preload="metadata" aria-label="A grid of forty simulated robots, each performing a different motion or command."></video></figure>
+      <figure class="media wall"><video src="media/wall.mp4" data-poster="media/wall.jpg" muted loop playsinline preload="none" aria-label="A grid of forty simulated robots, each performing a different motion or command."></video></figure>
+      <p class="small credit">Simulation · 1× speed</p>
     </div>
   </section>
 
   <section class="band" id="training">
     <div class="wrap">
       <div class="center head">
-        <h2>Two stages. One network.</h2>
-        <p class="lede">First it learns from teachers that see everything. Then it practises in imagination.</p>
+        <h2>Two stages. One policy network.</h2>
+        <p class="lede">First it learns from teachers that see everything. Then it practices in imagination.</p>
       </div>
       <div class="stage">
         <span class="label">Stage one · Distillation</span>
         <div class="chain"><span>Motion data</span><i>→</i><span>Privileged teachers</span><i>→</i><span>Labels on the student's own states</span><i>→</i><span>One flow policy</span></div>
-        <p>Several motion trackers act as teachers: one for general motion, one for highly dynamic motion, one for getting up from the ground. Each sees the full reference. The student sees only the command, so it learns the whole range of actions the teachers would take given what it cannot see.</p>
+        <p>Several motion trackers act as teachers: one for general motion, one for highly dynamic motion, one for getting up from the ground. Each sees the full reference. The student sees only the command, so it learns the whole range of actions the teachers might take.</p>
       </div>
       <div class="stage">
         <span class="label">Stage two · Fine-tuning</span>
         <div class="chain"><span>Collect</span><i>→</i><span>Fit a world model</span><i>→</i><span>Imagine rollouts</span><i>→</i><span>Update the policy</span><i>↺</i></div>
-        <p>Imitation teaches how the teachers act, not which action serves the command best. Practice in a learned world model fixes that: SuperMimic trains a deterministic policy this way, and we make the same loop work for a flow-matching policy. No teacher is needed any more.</p>
+        <p>Imitation teaches how the teachers act, not which action serves the command best. That comes from practice in a learned world model: SuperMimic trains a deterministic policy this way, and we make the same loop work for a flow policy.</p>
       </div>
     </div>
   </section>
@@ -282,28 +436,44 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
         <figure class="pose"><img src="media/step_right.png" alt="The same pose mirrored: the right foot goes first." loading="lazy"><figcaption>Right foot first</figcaption></figure>
         <figure class="pose avg"><img src="media/step_mean.png" alt="The joint-angle average of the two poses: both feet stay down." loading="lazy"><figcaption>Their average: no step</figcaption></figure>
       </div>
+      <h3 class="ask">How much of the policy's choice does one single answer explain?</h3>
       <div class="trio facts">
-        <div class="fact"><b>99%</b><p>Dense tracking. A single answer explains nearly everything.</p></div>
-        <div class="fact"><b>54%</b><p>Reaching. A single answer explains about half.</p></div>
-        <div class="fact"><b>33%</b><p>Text. A single answer explains a third.</p></div>
+        <div class="fact"><b>99%</b><p>Tracking: nearly all.</p></div>
+        <div class="fact"><b>54%</b><p>Reaching: about half.</p></div>
+        <div class="fact"><b>33%</b><p>Text: a third.</p></div>
       </div>
-      <p class="small explain">The poses are a real v1 frame, its mirror and their joint-angle mean. The percentages are the share of the policy's response to its noise input that a linear Gaussian model explains, on 100 recorded histories per command with an earlier checkpoint. With the same backbone and teachers, a regression head matches the flow on tracking, VR and steering, and has 22% higher palm error on timed reaching.</p>
+      <p class="small explain">The poses are a simulated v1 frame, its mirror and their joint-angle mean. The percentages are the share of the policy's response to its noise input that a linear Gaussian model explains, on 100 recorded histories per command with an earlier checkpoint. With the same backbone and teachers, a regression head comes close to the flow on tracking, VR and steering, but has 22% higher palm error on timed reaching.</p>
     </div>
   </section>
 
   <section class="band" id="imagination">
     <div class="wrap">
       <div class="center head">
-        <h2>Practice in imagination, now for a flow policy.</h2>
-        <p class="lede">Practising in a learned world model is SuperMimic's loop, for a deterministic policy. Three pieces make it work for a flow-matching policy, and keep what it already knew.</p>
+        <h2>Flow policies can <span class="keep">now be trained</span> <span class="keep">from scratch with RL.</span></h2>
+        <p class="lede">Starting from nothing, a flow policy learns to track motions on par with the state of the art. This is a separate experiment; SuperAct itself is distilled from teachers.</p>
+      </div>
+      <figure class="learned">
+        <div class="media learn"><video data-pair="learn" muted loop playsinline preload="none" aria-label="Simulation. A return curve grows over the simulator steps, from 1 million to 1 billion, until it reaches a dashed line, the state of the art. Four robots stand on it. Each is asked for the same dance, which moves behind it in pale green. After 1 million steps of training the robot collapses, after 10 million it stands but hardly moves, after 100 million it dances a little off the target, after 1 billion it is on the target."></video></div>
+        <figcaption class="small explain">All robots get the same dance, one that the training never saw. The curve is the average return over 6,966 such motions; the dashed line is SuperMimic's best. One training run each; ours is the best of five settings on these motions.</figcaption>
+      </figure>
+      <details class="fold" id="compare"><summary>Compare with other methods</summary>
+      <figure class="curves">
+        <div class="plot" id="plot" role="slider" tabindex="0" aria-label="Tracking return during training, four methods. Left and right arrow keys move along the training." aria-valuemin="1" aria-valuemax="20" aria-valuenow="20"></div>
+        <figcaption class="small explain">The same experiment with three other methods, here on a linear scale. SuperMimic trains a deterministic policy. One training run each; 1 is the highest possible return. Hover or tap for the values.</figcaption>
+        <details class="values"><summary>All values</summary><div class="table"><table id="curveTable"></table></div></details>
+      </figure>
+      </details>
+      <div class="center how">
+        <h3>How it learns: practice in imagination.</h3>
+        <p>The loop is SuperMimic's: learn a model of the world, then practice inside it. Two pieces make it work for a flow policy. A third protects what a distilled policy already knows.</p>
       </div>
       <div class="trio">
-        <div class="col"><span class="n">1</span><h3>Gradients from a world model</h3><p>The return of an imagined rollout is differentiated with respect to every action in it, step by step in reverse, including how the policy would respond later.</p></div>
-        <div class="col"><span class="n">2</span><h3>Clipped endpoint ascent</h3><p>The flow head predicts the action in one step. That prediction is pushed along the gradient, inside a band around the action where the gradient was measured.</p></div>
-        <div class="col"><span class="n">3</span><h3>A same-noise anchor</h3><p>Each action of the distilled policy is paired with the noise that produced it. Holding that pairing keeps the other commands, and the policy's variety, in place.</p></div>
+        <div class="col"><span class="n">1</span><h3>Gradients from a world model</h3><p>The return of an imagined rollout is differentiated with respect to every action in it.</p></div>
+        <div class="col"><span class="n">2</span><h3>Clipped endpoint ascent</h3><p>The flow head's one-step prediction of the action is pushed along that gradient, inside a band around the action where it was measured.</p></div>
+        <div class="col"><span class="n">3</span><h3>A same-noise anchor</h3><p>For fine-tuning only: each action of the distilled policy stays paired with the noise that produced it. That keeps the other commands, and the policy's variety, in place.</p></div>
       </div>
       <div class="trio" style="margin-top: clamp(40px, 6vw, 72px)">
-        <div class="col rule"><p class="small">World-model gradient against a value network's</p><p class="big">0.944 <span>vs</span> 0.475</p><p class="small">Normalized return of tracking learned from scratch with the same clipped update, on the 6,626-clip BONES-SEED test split. One training seed each.</p></div>
+        <div class="col rule"><p class="small">World-model gradient against a value network's</p><p class="big">0.944 <span>vs</span> 0.475</p><p class="small">Normalized return of tracking learned from scratch with the same clipped update, on the 6,626-clip BONES-SEED test split. One training seed each, with an earlier setting than the curve above.</p></div>
         <div class="col rule"><p class="small">Against backpropagation through the sampler</p><p class="big">&lt; 0.01</p><p class="small">Largest gap in validation return between the clipped update and full backpropagation, over all 25 checkpoints of training from scratch. One training seed each.</p></div>
         <div class="col rule"><p class="small">Variety kept by the anchor</p><p class="big">1.00 <span>vs</span> 0.73</p><p class="small">By analysis, for a Gaussian prior sampled in four steps: the same-noise anchor keeps the full spread, a fresh-noise anchor at most 0.73 of it.</p></div>
       </div>
@@ -314,7 +484,7 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
     <div class="wrap">
       <div class="center head"><h2>Measured.</h2></div>
       <div class="trio">
-        <div class="col rule"><p class="small">Hands that stay where you put them</p><p class="big">643 <span>→</span> 180 mm</p><p class="small">World-frame palm error once the hands are commanded in world coordinates. 65 held-out LAFAN motions, ten-second clips, in simulation.</p></div>
+        <div class="col rule"><p class="small">Hands closer to where you put them</p><p class="big">643 <span>→</span> 180 mm</p><p class="small">World-frame palm error once the hands are commanded in world coordinates. 65 held-out LAFAN motions, ten-second clips, in simulation.</p></div>
         <div class="col rule"><p class="small">Reaching a target on time</p><p class="big">22% <span>→</span> 53%</p><p class="small">Palm within 5 cm at the deadline, before and after fine-tuning for reaching, on 14,177 held-out targets. This specialist pays for it in VR tracking, where palm error rises from 43 mm to about 65 mm.</p></div>
         <div class="col rule"><p class="small">Fine-tuning with the prior as anchor</p><p class="big">42.7 <span>→</span> 41.4 mm</p><p class="small">VR palm error after fine-tuning VR and steering against the frozen prior, three training seeds. Tracking error on the five trained motion sources drops by 0.2 to 0.4 mm; on two unseen sets global error rises by about 24 mm.</p></div>
       </div>
@@ -325,7 +495,7 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
             <tr><td>Unseen motions completed<span class="small">877 Bandai clips outside our training data</span></td><td class="num best">19.7%</td><td class="num">11.3%</td></tr>
             <tr><td>VR palm error, relative to heading<span class="small">LAFAN-65, speed and heading given</span></td><td class="num best">63 mm</td><td class="num">80 mm</td></tr>
             <tr><td>VR palm error, in the world<span class="small">same input; with world targets SuperAct reaches 180 mm</span></td><td class="num">643 mm</td><td class="num best">584 mm</td></tr>
-            <tr><td>Text, top-1 retrieval<span class="small">two sets of 256 prompts, both controllers tracking the same generated motions</span></td><td class="num best">0.776 · 0.733</td><td class="num">0.732 · 0.693</td></tr>
+            <tr><td>Text, top-1 retrieval<span class="small">how often a judge model picks the right prompt; two sets of 256, both policies tracking the same generated motions</span></td><td class="num best">0.776 · 0.733</td><td class="num">0.732 · 0.693</td></tr>
           </tbody>
         </table>
       </div>
@@ -335,20 +505,20 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
   <section class="band" id="questions">
     <div class="wrap narrow">
       <div class="center head"><h2>Questions.</h2></div>
-      <details><summary>Is it really one network?</summary><p>Yes. One set of weights serves every command. A command is a set of tokens, and the tokens that a command does not use are left out of the input. Nothing switches between policies.</p></details>
+      <details><summary>Is it really one policy network?</summary><p>Yes. One set of weights serves every command. A command is a set of tokens, and the tokens that a command does not use are left out of the input. Nothing switches between policies. The acrobatics on the real robot are the exception: they run on a dedicated policy.</p></details>
       <details><summary>Why four sampling steps?</summary><p>On timed reaching, one step leaves a palm error of 98 to 103 mm and four steps bring it to 65 to 75 mm. Eight steps give about 70 mm, so nothing is gained beyond four. These were measured on an earlier checkpoint over three seeds. Evaluation and the robot both start from zero noise.</p></details>
       <details><summary>Does it run on the robot's own computer?</summary><p>Yes. The policy runs on the robot's onboard computer at 50 Hz, one action every 20 ms.</p></details>
-      <details><summary>Does it flip on the real robot?</summary><p>Not yet. The flips and rolls on this page are simulations in MuJoCo of the exported v1 policy, on rigid flat ground with nominal physics.</p></details>
-      <details><summary>How does text control work?</summary><p>Two ways. A text-to-motion model can write a reference that the policy then follows, which gives the retrieval scores quoted above. The policy also takes text tokens directly; that route scores about 0.32 to 0.35 today and is the weaker one.</p></details>
+      <details><summary>Does it flip on the real robot?</summary><p>Yes, with a dedicated acrobatics policy. The flips, the butterfly kick and the cartwheels above ran on a real Unitree G1. The general policy does some flips and rolls in simulation: MuJoCo, the policy measured above (v1), rigid flat ground, nominal physics.</p></details>
+      <details><summary>How does text control work?</summary><p>The words enter the policy as tokens, with no motion model in between. This is experimental: it takes simple text only, such as “Run fast.” or “Salute.”, and scores about 0.32 to 0.35 in the text retrieval test above. For harder motions, a motion model (Kimodo) can write the motion first, as it did for the scores in the table.</p></details>
       <details><summary>What does fine-tuning cost?</summary><p>It depends on the anchor. Fine-tuned for reaching with a refreshed anchor, the policy more than doubles its on-time reaches and falls 1.6 to 2.6 times as often in VR tracking. Fine-tuned for VR and steering with the frozen prior as anchor, it keeps its tracking on the motion sources it was trained on, while global error on two unseen sets rises by about 24 mm.</p></details>
       <details><summary>Where does it still fail?</summary><p>On motions far from its training data it completes one clip in five. Getting up from lying on the back succeeds in about two of three attempts when the robot's mass is varied widely.</p></details>
-      <details><summary>Are the clips sped up?</summary><p>No. Every clip on this page is a simulation played at its own speed, with the command drawn in. Real-robot clips will state their speed and whether they were cut.</p></details>
+      <details><summary>Are the clips sped up?</summary><p>No. Every clip plays at 1× speed. Simulations are marked as such; all other clips show the real robot. In the two headset scenes a few seconds between placing and walking are cut.</p></details>
     </div>
   </section>
 
   <section id="paper">
     <div class="wrap center">
-      <h2>Paper.</h2>
+      <h2>Cite.</h2>
       <p class="lede">SuperAct: A Generative Motor Prior for Unified Humanoid Control</p>
       <p class="small byline">Qiao Feng, Edward Hu, Jiatao Gu, Lingjie Liu</p>
       <pre class="cite" id="bib">@misc{feng2026superact,
@@ -370,6 +540,26 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  /* files by width: a pair is one file with both views, so they cannot drift apart, and narrow screens get the views one
+     above the other; the training clip has an upright picture for narrow screens; the clips that fill the page on a desktop have a smaller file for narrow screens */
+  var narrow = window.matchMedia("(max-width: 700px)"), fitted = document.querySelectorAll("video[data-pair], video[data-clip]");
+  function fit() {
+    Array.prototype.forEach.call(fitted, function (v) {
+      var pair = v.getAttribute("data-pair");
+      var n = "media/" + (pair ? pair + (narrow.matches ? "_tall" : "_wide") : v.getAttribute("data-clip") + (narrow.matches ? "_small" : ""));
+      if (v.getAttribute("src") === n + ".mp4") return;
+      v.src = n + ".mp4";
+      if (pair) { v.setAttribute("data-poster", n + ".jpg"); if (v.hasAttribute("poster")) still(v); }
+      if (watcher) { watcher.unobserve(v); watcher.observe(v); }
+    });
+  }
+
+  /* load a still only when its clip comes near */
+  function still(v) { var p = v.getAttribute("data-poster"); if (p) v.poster = p; }
+  var nearby = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { still(e.target); nearby.unobserve(e.target); } });
+  }, { rootMargin: "900px 0px" }) : null;
+
   /* play a clip only while it is on screen */
   var watcher = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
@@ -377,15 +567,27 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
       if (e.isIntersecting && v.offsetParent !== null) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else { v.pause(); }
     });
   }, { threshold: 0.25 }) : null;
-  function watch(v) { if (reduce) { v.controls = true; return; } if (watcher) watcher.observe(v); else v.autoplay = true; }
-  Array.prototype.forEach.call(document.querySelectorAll("video"), watch);
+  function watch(v) { if (nearby) nearby.observe(v); else still(v); if (reduce) { v.controls = true; return; } if (watcher) watcher.observe(v); else v.autoplay = true; }
+  fit(); if (narrow.addEventListener) narrow.addEventListener("change", fit); else narrow.addListener(fit);
+  Array.prototype.forEach.call(document.querySelectorAll("video:not(#film)"), watch);
+
+  /* the film loads only when it is started, by its own button or by the one under the headline;
+     a page without the film's file offers the VR section instead */
+  var film = $("film"), start = $("watch"), play = $("play");
+  if (nearby) nearby.observe(film); else still(film);
+  function begin() { if (!film) return; play.hidden = true; film.controls = true; var p = film.play(); if (p && p.catch) p.catch(function () {}); }
+  film.controls = false; play.hidden = false; start.addEventListener("click", begin); play.addEventListener("click", function () { begin(); film.focus({ preventScroll: true }); });
+  if (window.fetch && location.protocol !== "file:") fetch(film.getAttribute("src"), { method: "HEAD" }).then(function (r) {
+    if (r.status !== 404) return;
+    film = null; $("video").hidden = true; $("navFilm").hidden = true; start.href = "#vr"; start.textContent = "Command it in VR";
+  }, function () {});
 
   /* the opening rollout: which interface drives each part of the clip */
   var SEGS = [
     { t0: 0, t1: 3.3, name: "Joystick", cap: "Speed and turning from a thumbstick. The arrow is the command." },
-    { t0: 3.3, t1: 7.5, name: "VR", cap: "Head and hands from a VR headset, walking on the stick. The spheres are the targets." },
+    { t0: 3.3, t1: 7.5, name: "VR", cap: "VR targets for the head, the hands and the hips, walking on the stick. The spheres are the targets." },
     { t0: 7.5, t1: 10.7, name: "Motion", cap: "A high jump to follow with the whole body. The translucent body is the reference." },
-    { t0: 10.7, t1: 14.5, name: "Reach", cap: "Palm targets with deadlines: up for a high five, out to the side, back down, then held. The bubble closes as time runs out." }
+    { t0: 10.7, t1: 14.5, name: "Hand target", cap: "Palm targets with deadlines: up for a high five, out to the side, back down, then held. The bubble closes as time runs out." }
   ];
   var hero = $("heroVideo"), fills = [], buttons = [], shown = -1;
   SEGS.forEach(function (s) {
@@ -411,13 +613,15 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
 
   /* the six interfaces */
   var CH = [
-    { key: "motion", name: "Motion", head: "Give it a motion.", body: "A full-body reference from motion capture or a generator, followed at 50 Hz.", note: "The translucent body is the reference. In simulation with randomized physics the policy completes 99.2% of 887 short clips.", clip: true },
-    { key: "vr", name: "VR", head: "Give it a head and two hands.", body: "Three points from a headset and two controllers, commanded in world coordinates.", note: "The spheres are the targets. With world targets the palm error falls from 643 mm to 180 mm.", clip: true },
-    { key: "vel", name: "Joystick", head: "Give it a joystick.", body: "Speed and heading. The arms stay free for whatever else you ask.", note: "The arrow is the commanded velocity over one second.", clip: true },
-    { key: "way", src: "snake", name: "Waypoints", head: "Give it points on the ground.", body: "A path in the world, a moment ahead in time. How to step there is the policy's choice.", note: "A game of it: the orange dots mark where the path goes and the tail is where the robot has walked. The policy sees only the next second of the path, the small green dots.", clip: true },
-    { key: "reach", src: "reach_tile", name: "Reach", head: "Give it a target and a deadline.", body: "A point for the palm and the moment it has to be there.", note: "The bubble closes as the deadline approaches. Within 5 cm on time: 22% of held-out targets for v1, 53% after fine-tuning for reaching.", clip: true },
-    { key: "text", src: "text_hands", name: "Text", head: "Give it a sentence.", body: "A text-to-motion model (Kimodo) writes the reference. The policy performs it in physics.", prompt: "\u201cmove backwards on hands and knees\u201d", note: "A selected example. Judge retrieval, top-1: 0.776 and 0.733 on two sets of 256 prompts, against 0.732 and 0.693 for SONIC v1.1 tracking the same generated motions.", clip: true }
+    { key: "motion", name: "Motion", alt: "A simulated G1 dances together with a translucent green body, the reference.", head: "Give it a motion.", body: "A full-body reference from motion capture or a generator, followed at 50 Hz.", note: "The translucent body is the reference. In simulation with randomized physics the policy completes 99.2% of 887 short clips.", clip: true },
+    { key: "vr", name: "VR", alt: "A simulated G1 dances on the spot. Three green spheres show where the headset and the two controllers want its head and its palms.", head: "Give it a head and two hands.", body: "Three points from a headset and two controllers, commanded in world coordinates.", note: "The spheres are the targets. With world targets the palm error falls from 643 mm to 180 mm.", clip: true },
+    { key: "vel", name: "Joystick", alt: "A simulated G1 walks and turns with its hands held in front of it. A green arrow at its feet shows the commanded speed and direction.", head: "Give it a joystick.", body: "Speed and heading. The arms stay free for whatever else you ask.", note: "The arrow is the commanded velocity over one second.", clip: true },
+    { key: "way", src: "snake", name: "Waypoints", alt: "Seen from above, a simulated G1 walks from one orange dot to the next. Each dot disappears as it passes, and a green tail grows behind it.", head: "Give it points on the ground.", body: "A path in the world, a moment ahead in time. How to step there is the policy's choice.", note: "A game of it: the orange dots mark where the path goes and the tail is where the robot has walked. The policy sees only the next second of the path, the small green dots.", clip: true },
+    { key: "reach", src: "reach_tile", name: "Hand target", alt: "A simulated G1 reaches for one green target after the other: up, out to its left, out to its right and up again, then both hands go down to two targets beside its hips.", head: "Give it a target and a deadline.", body: "A point for the palm and the moment it has to be there.", note: "The bubble closes as the deadline approaches. Within 5 cm on time: 22% of held-out targets for v1, 53% after fine-tuning for reaching.", clip: true },
+    { key: "text", src: "text_typed", name: "Text", alt: "Commands are typed into a box, one after the other, and a simulated G1 does each one as soon as it is complete.", head: "Or just type it.", body: "The words go straight into the policy, with no motion model in between. Experimental: simple text only.", note: "The policy receives exactly the words in the box. Examples we picked, at 1\u00d7 speed.", clip: true }
   ];
+  /* a pale mark after the last command: more can be added */
+  function etc() { var e = el("span", "etc", "\u2022\u2022\u2022"); e.setAttribute("aria-hidden", "true"); return e; }
   var tabs = [], panels = [];
   CH.forEach(function (c, i) {
     var t = el("button", "tab", c.name); t.type = "button"; t.id = "tab-" + c.key; t.setAttribute("role", "tab"); t.setAttribute("aria-controls", "panel-" + c.key);
@@ -431,8 +635,9 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
     if (c.prompt) p.appendChild(el("p", "prompt", c.prompt));
     var m = el("figure", "media" + (c.clip ? "" : " soon"));
     if (c.clip) {
-      var v = el("video"); v.src = "media/" + (c.src || c.key) + ".mp4"; v.poster = "media/" + (c.src || c.key) + ".jpg"; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none";
-      v.setAttribute("playsinline", ""); v.setAttribute("aria-label", c.head + " Simulated clip."); m.appendChild(v); c.video = v;
+      var v = el("video"); v.src = "media/" + (c.src || c.key) + ".mp4"; v.setAttribute("data-poster", "media/" + (c.src || c.key) + ".jpg"); v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none";
+      v.setAttribute("playsinline", ""); v.setAttribute("aria-label", c.alt); m.appendChild(v); var g = el("span", "tag", "Simulation"); g.appendChild(el("span", "spd", " \u00b7 1\u00d7 speed")); m.appendChild(g); c.video = v;
+      if (nearby) nearby.observe(v); else still(v);
     } else {
       m.appendChild(el("span", "small", "This clip is being recorded."));
     }
@@ -440,7 +645,9 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
     if (c.note) p.appendChild(el("p", "small", c.note));
     $("panels").appendChild(p); panels.push(p);
   });
+  $("tabs").appendChild(etc());
   function select(i, focus) {
+    if (modeEls && modeEls.length) mode(i);  /* the tokens below follow the command chosen here (same order) */
     tabs.forEach(function (t, j) { t.setAttribute("aria-selected", j === i ? "true" : "false"); t.tabIndex = j === i ? 0 : -1; });
     panels.forEach(function (p, j) { p.hidden = j !== i; });
     CH.forEach(function (c, j) {
@@ -453,7 +660,7 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
   }
   select(0, false);
 
-  /* which tokens each command puts into the network */
+  /* which tokens each command puts into the policy network */
   var TOKENS = [
     { key: "proprio", name: "Body sense", text: "Gravity, joint angles and speeds, last action. Ten steps of history." },
     { key: "dense", name: "Dense tracking", text: "Ten future frames of a full-body reference, 0.1 s apart." },
@@ -465,8 +672,8 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
     { name: "VR", on: ["target"], text: "Target tokens for the head and both palms: where the operator is now, and where they were 0.1 and 0.2 s ago, so the policy can make up for latency. The legs are the policy's to choose." },
     { name: "Joystick", on: ["target"], text: "The stick is integrated into pelvis waypoints a moment ahead. They enter as target tokens with a future time." },
     { name: "Waypoints", on: ["target"], text: "Pelvis waypoints ahead in time, as target tokens. How to step there is left open." },
-    { name: "Reach", on: ["target"], text: "A goal token names a body, a pose and the time at which it must hold. Everything before that moment is free." },
-    { name: "Text", on: ["text"], text: "Text tokens only. No pose is given at all, so the policy has the most to decide." },
+    { name: "Hand target", on: ["target"], text: "A goal token names a body, a pose and the time at which it must hold. Everything before that moment is free." },
+    { name: "Text", on: ["text"], text: "Text tokens only. No pose is given at all, so the policy has the most to decide. Experimental: simple text only, such as \u201cRun fast.\u201d or \u201cSalute.\u201d" },
     { name: "VR + joystick", on: ["target"], text: "Commands combine by taking the union of their tokens: hands from the headset, path from the stick." }
   ];
   var tokenEls = {}, modeEls = [];
@@ -476,12 +683,136 @@ footer { border-top: 1px solid var(--line); padding-block: 26px 40px; text-align
   MODES.forEach(function (m, i) {
     var b = el("button", "tab", m.name); b.type = "button"; b.addEventListener("click", function () { mode(i); }); $("modes").appendChild(b); modeEls.push(b);
   });
+  $("modes").appendChild(etc());
   function mode(i) {
     modeEls.forEach(function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
     TOKENS.forEach(function (t) { tokenEls[t.key].classList.toggle("on", t.key === "proprio" || MODES[i].on.indexOf(t.key) >= 0); });
     $("modeText").textContent = MODES[i].text;
   }
   mode(1);
+
+  /* return curves: motion tracking learned from scratch, one record every 0.0512 billion simulator steps (paper, Fig. 3).
+     The picture is drawn from these numbers. Between two records runs a monotone cubic: through every record, never beyond two neighbours. */
+  var STEP = 0.0512, CURVES = [
+    { key: "ours", name: "Flow policy (ours)", y: [0.88184, 0.92462, 0.93602, 0.94641, 0.95112, 0.95311, 0.95734, 0.96068, 0.96122, 0.96303, 0.96511, 0.96607, 0.9661, 0.96687, 0.96548, 0.96654, 0.96618, 0.96621, 0.96597, 0.96504] },
+    { key: "sm", name: "SuperMimic", sub: "state of the art", y: [0.87784, 0.91844, 0.9367, 0.94533, 0.94866, 0.95137, 0.95452, 0.95843, 0.95908, 0.9607, 0.9608, 0.9612, 0.96186, 0.96184, 0.95939, 0.96052, 0.96055, 0.9596, 0.95831, 0.95842] },
+    { key: "ppo", name: "PPO", y: [0.1854, 0.5466, 0.6027, 0.5477, 0.5668, 0.5252, 0.5434, 0.5862, 0.5982, 0.5834, 0.5862, 0.5709, 0.5783, 0.587, 0.5767, 0.538, 0.5626, 0.5587, 0.547, 0.5736] },
+    { key: "fpo", name: "FPO++", sub: "flow policy", y: [0.0721, 0.2127, 0.2322, 0.2033, 0.1748, 0.1709, 0.1678, 0.1657, 0.1956, 0.2109, 0.2015, 0.1947, 0.1768, 0.1666, 0.1729, 0.18, 0.1743, 0.1761, 0.1667, 0.1697] }
+  ];
+  (function () {
+    var box = $("plot"), N = CURVES[0].y.length, geo, svg, tip, read, clips, at = -1, shown = [1, 1];
+    function svgEl(tag, attrs, parent, text) {
+      var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (var k in attrs) e.setAttribute(k, attrs[k]);
+      if (text != null) e.textContent = text;
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    function r1(v) { return Math.round(v * 10) / 10; }
+    function steps(i) { return (STEP * (i + 1)).toFixed(2); }
+    function power(e, before, after) { e.textContent = before; e.appendChild(el("sup", null, "9")); e.appendChild(document.createTextNode(after)); }
+    function curve(y) {  /* Bezier form of the monotone cubic on equal steps */
+      var n = y.length, d = [], m = [], i, end = function (a, b) { var t = (3 * a - b) / 2; return t * a <= 0 ? 0 : a * b < 0 && Math.abs(t) > 3 * Math.abs(a) ? 3 * a : t; };
+      for (i = 0; i < n - 1; i++) d.push(y[i + 1] - y[i]);
+      m[0] = end(d[0], d[1]); m[n - 1] = end(d[n - 2], d[n - 3]);
+      for (i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+      var p = "M" + r1(geo.x(0)) + " " + r1(geo.y(y[0]));
+      for (i = 0; i < n - 1; i++) p += "C" + [geo.x(i + 1 / 3), geo.y(y[i] + m[i] / 3), geo.x(i + 2 / 3), geo.y(y[i + 1] - m[i + 1] / 3), geo.x(i + 1), geo.y(y[i + 1])].map(r1).join(" ");
+      return p;
+    }
+    /* the mark of a method, small: the same shapes as in the chart */
+    function mark(parent, key, x, y, len) {
+      var line = function (cls, w) { svgEl("line", { "class": cls, "stroke-width": w, x1: x + w / 2, x2: x + len - w / 2, y1: y, y2: y }, parent); };
+      if (key === "ours") { line("ours", 4.5); svgEl("circle", { cx: x + len - 5, cy: y, r: 5, "class": "c-ours", style: "stroke:none" }, parent); }
+      else if (key === "sm") line("sm", 11); else line(key, 3);
+    }
+    function draw() {
+      var W = box.clientWidth, H = box.clientHeight, wide = W >= 680, big = W >= 900; if (!W) return;
+      var L = wide ? 44 : 30, T = wide ? 58 : 70, B = wide ? 38 : 58, Rt = wide ? (big ? 262 : 240) : 10, w = W - L - Rt, h = H - T - B, max = STEP * N;
+      var road = wide ? 19 : 15, thin = wide ? 7 : 6, edge = thin + 4;
+      geo = { l: L, w: w, x: function (i) { return L + w * (i + 1) / N; }, y: function (v) { return T + h * (1 - v); }, v: function (b) { return L + w * b / max; } };
+      if (svg) box.removeChild(svg);
+      svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, "aria-hidden": "true" }); box.insertBefore(svg, box.firstChild);
+      /* axes */
+      svgEl("path", { "class": "axis", d: "M" + L + " " + T + "V" + (T + h) + "H" + (L + w) }, svg);
+      [0, .5, 1].forEach(function (v) {
+        svgEl("path", { "class": "axis", d: "M" + (L - 6) + " " + geo.y(v) + "H" + L + "M" + geo.v(v) + " " + (T + h) + "v6" }, svg);
+        svgEl("text", { x: L - 11, y: geo.y(v) + 5, "text-anchor": "end" }, svg, String(v)); svgEl("text", { x: geo.v(v), y: T + h + 24, "text-anchor": "middle" }, svg, String(v));
+      });
+      svgEl("text", { x: 0, y: 14 }, svg, "Tracking return");
+      var unit = svgEl("text", wide ? { x: L + w + 22, y: T + h + 24 } : { x: L + w, y: T + h + 48, "text-anchor": "end" }, svg, "Simulator steps (\u00d710");
+      svgEl("tspan", { dy: -5, "class": "pow" }, unit, "9"); svgEl("tspan", { dy: 5 }, unit, ")");
+      /* lines, uncovered from the left */
+      var defs = svgEl("defs", {}, svg); clips = [0, 1].map(function (k) { return svgEl("rect", { x: 0, y: 0, width: W, height: H }, svgEl("clipPath", { id: "curveClip" + k }, defs)); });
+      var known = svgEl("g", { "clip-path": "url(#curveClip0)" }, svg), own = svgEl("g", { "clip-path": "url(#curveClip1)" }, svg), ends = CURVES.map(function (c) { return [geo.x(N - 1), geo.y(c.y[N - 1])]; });
+      [3, 2].forEach(function (k) { svgEl("path", { "class": CURVES[k].key, "stroke-width": wide ? 3.5 : 3, d: curve(CURVES[k].y) }, known); svgEl("circle", { "class": "end c-" + CURVES[k].key, cx: ends[k][0], cy: ends[k][1], r: 6 }, known); });
+      svgEl("path", { "class": "sm", "stroke-width": road, d: curve(CURVES[1].y) }, known);
+      var d = curve(CURVES[0].y); svgEl("path", { "class": "edge", "stroke-width": edge, d: d }, own); svgEl("path", { "class": "ours", "stroke-width": thin, d: d }, own);
+      svgEl("circle", { "class": "end c-ours", cx: ends[0][0], cy: ends[0][1], r: thin + 2.5 }, own);
+      /* names: beside the ends, on narrow screens over and under the lines */
+      var name = function (k, x, y, anchor) {
+        var c = CURVES[k], t = svgEl("text", { x: x, y: y, "text-anchor": anchor }, svg); svgEl("tspan", { "class": "name t-" + c.key }, t, c.name);
+        if (c.sub) svgEl("tspan", wide ? { x: x + 1, dy: 21 } : { dx: 7 }, t, c.sub); return t;
+      };
+      var o = ends[0][1], q = ends[1][1];
+      if (wide) {
+        var x = L + w + 22, key = 34; name(0, x + key, o - 4, "start"); name(1, x + key, q + 27, "start"); mark(svg, "ours", x, o - 12, 26); mark(svg, "sm", x, q + 19, 26);
+        name(2, x, ends[2][1] + 8, "start"); name(3, x, ends[3][1] + 2, "start");
+      } else {
+        var a = name(0, L + w + 4, o - 19, "end"), b = name(1, L + w + 4, q + 31, "end"); name(2, L + w + 4, ends[2][1] - 14, "end"); name(3, L + w + 4, ends[3][1] - 14, "end");
+        mark(svg, "ours", a.getBBox().x - 34, o - 25, 26); if (b.getBBox().x - 34 >= geo.x(2)) mark(svg, "sm", b.getBBox().x - 34, q + 25, 26);
+      }
+      var say = svgEl("text", { "class": "say", x: L + w * .52, y: geo.y(wide ? .77 : .725), "text-anchor": "middle" }, svg);
+      svgEl("tspan", { "class": "t-ours" }, say, "On par"); svgEl("tspan", { "class": "t-sm" }, say, " with the state of the art");
+      var room = (wide ? w : w - 6) / say.getBBox().width; if (room < 1) say.style.fontSize = Math.floor(19 * room) + "px";
+      /* reading marks */
+      read = svgEl("g", { visibility: "hidden" }, svg); svgEl("line", { "class": "hair", y1: T - 8, y2: T + h }, read);
+      [1, 0, 2, 3].forEach(function (k) { svgEl("circle", { "class": "c-" + CURVES[k].key, "data-k": k, r: k === 1 ? road / 2 + 3 : k === 0 ? thin - 1 : 6 }, read); });
+      uncover(shown[0], shown[1]); if (at >= 0) pick(at);
+    }
+    function uncover(a, b) { shown = [a, b]; if (clips) [a, b].forEach(function (u, k) { clips[k].setAttribute("width", u >= 1 ? box.clientWidth : r1(Math.max(0, geo.x(0) - 14 + (geo.w + 28) * u))); }); }
+    function pick(i) {
+      at = i; box.classList.toggle("reading", i >= 0); read.setAttribute("visibility", i < 0 ? "hidden" : "visible"); tip.hidden = i < 0; if (i < 0) return;
+      var x = geo.x(i), hair = read.querySelector("line"); hair.setAttribute("x1", x); hair.setAttribute("x2", x);
+      Array.prototype.forEach.call(read.querySelectorAll("circle"), function (c) { c.setAttribute("cx", x); c.setAttribute("cy", geo.y(CURVES[+c.getAttribute("data-k")].y[i])); });
+      power(tip.firstChild, steps(i) + "\u00d710", " steps");
+      CURVES.forEach(function (c) { c.out.textContent = c.y[i].toFixed(3); });
+      var w = tip.offsetWidth, left = x + 18 + w <= (box.clientWidth < 680 ? box.clientWidth : geo.l + geo.w + 12) ? x + 18 : x - 18 - w;
+      tip.style.transform = "translate(" + r1(Math.max(0, left)) + "px," + r1(geo.y(box.clientWidth < 680 ? .80 : .84)) + "px)";
+      box.setAttribute("aria-valuenow", i + 1); box.setAttribute("aria-valuetext", steps(i) + " billion steps: " + CURVES.map(function (c) { return c.name + " " + c.y[i].toFixed(3); }).join(", "));
+    }
+    function nearest(e) { var u = (e.clientX - box.getBoundingClientRect().left - geo.l) / geo.w; return Math.max(0, Math.min(N - 1, Math.round(u * N) - 1)); }
+    tip = el("div", "tip"); tip.hidden = true; tip.appendChild(el("p"));
+    CURVES.forEach(function (c) { var p = el("p"); mark(svgEl("svg", { viewBox: "0 0 24 14", "aria-hidden": "true" }, p), c.key, 0, 7, 24); c.out = el("b"); p.appendChild(c.out); p.appendChild(el("span", null, c.name)); tip.appendChild(p); });
+    box.appendChild(tip); draw();
+    if (window.ResizeObserver) { var size = ""; new ResizeObserver(function () { var z = box.clientWidth + "x" + box.clientHeight; if (z !== size) { size = z; draw(); } }).observe(box); } else window.addEventListener("resize", draw);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    /* mouse: follow; finger: tap or draw sideways, stays until a tap elsewhere; keyboard: arrow keys */
+    box.addEventListener("pointermove", function (e) { if (e.pointerType === "mouse" || e.buttons) pick(nearest(e)); });
+    box.addEventListener("pointerdown", function (e) { pick(nearest(e)); });
+    box.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") pick(-1); });
+    document.addEventListener("pointerdown", function (e) { if (at >= 0 && !box.contains(e.target)) pick(-1); });
+    box.addEventListener("focus", function () { if (at < 0 && box.matches(":focus-visible")) pick(N - 1); });
+    box.addEventListener("blur", function () { pick(-1); });
+    box.addEventListener("keydown", function (e) {
+      var i = at < 0 ? N - 1 : at, to = { ArrowLeft: i - 1, ArrowDown: i - 1, ArrowRight: i + 1, ArrowUp: i + 1, Home: 0, End: N - 1 }[e.key];
+      if (e.key === "Escape") pick(-1); if (to == null) return; e.preventDefault(); pick(Math.max(0, Math.min(N - 1, to)));
+    });
+    /* once, when it is opened: first the known methods, then ours along SuperMimic */
+    var fold = $("compare");
+    if (!reduce) {
+      uncover(0, 0);
+      fold.addEventListener("toggle", function first() {
+        if (!fold.open) return; fold.removeEventListener("toggle", first); var t0 = null;
+        requestAnimationFrame(function tick(t) { if (t0 === null) t0 = t; var q = (t - t0) / 1000, ease = function (u) { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }; uncover(ease(q / 1.1), ease((q - .7) / 1.7)); if (q < 2.5) requestAnimationFrame(tick); else uncover(1, 1); });
+      });
+    }
+    /* the same numbers as a table */
+    var table = $("curveTable"), tr = function (cells, tag, parent) { var r = el("tr"); cells.forEach(function (c) { r.appendChild(el(tag, null, c)); }); parent.appendChild(r); }, head = el("thead"), body = el("tbody");
+    tr([""].concat(CURVES.map(function (c) { return c.name; })), "th", head); power(head.querySelector("th"), "Steps (\u00d710", ")");
+    CURVES[0].y.forEach(function (_, i) { tr([steps(i)].concat(CURVES.map(function (c) { return c.y[i].toFixed(3); })), "td", body); });
+    table.appendChild(head); table.appendChild(body);
+  })();
 
   /* citation */
   $("bibCopy").addEventListener("click", function () {
